@@ -1,0 +1,12 @@
+using Microsoft.EntityFrameworkCore;
+using MiniStore.Api.Data;
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddControllers();
+builder.Services.AddOpenApi();
+builder.Services.AddDbContext<MiniStoreDbContext>(o => o.UseNpgsql(builder.Configuration.GetConnectionString("Default")).ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning)));
+builder.Services.AddCors(o => o.AddPolicy("Angular", p => p.WithOrigins("http://localhost:4200").AllowAnyHeader().AllowAnyMethod()));
+var app = builder.Build();
+app.MapOpenApi();
+app.UseCors("Angular");
+app.MapControllers();
+app.Run();
